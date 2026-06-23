@@ -1,0 +1,2 @@
+"""Calculator memento state."""
+

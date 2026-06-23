@@ -1,0 +1,2 @@
+"""Enhanced calculator application package."""
+

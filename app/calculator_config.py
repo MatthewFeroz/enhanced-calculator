@@ -66,7 +66,11 @@ class CalculatorConfig:
             auto_save if auto_save is not None else _env_bool("CALCULATOR_AUTO_SAVE", True),
         )
         object.__setattr__(self, "precision", selected_precision)
-        object.__setattr__(self, "max_input_value", Decimal(str(selected_max)))
+        try:
+            parsed_max = Decimal(str(selected_max))
+        except InvalidOperation as exc:
+            raise ConfigurationError("max_input_value must be numeric") from exc
+        object.__setattr__(self, "max_input_value", parsed_max)
         object.__setattr__(self, "default_encoding", selected_encoding)
         self.validate()
 
@@ -102,8 +106,5 @@ class CalculatorConfig:
             raise ConfigurationError("max_history_size must be positive")
         if self.precision <= 0:
             raise ConfigurationError("precision must be positive")
-        try:
-            if not self.max_input_value.is_finite() or self.max_input_value <= 0:
-                raise ConfigurationError("max_input_value must be a positive finite number")
-        except InvalidOperation as exc:
-            raise ConfigurationError("max_input_value must be numeric") from exc
+        if not self.max_input_value.is_finite() or self.max_input_value <= 0:
+            raise ConfigurationError("max_input_value must be a positive finite number")

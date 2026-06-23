@@ -2,7 +2,7 @@
 
 from abc import ABC, abstractmethod
 import logging
-from typing import Protocol
+from typing import Any
 
 from app.calculation import Calculation
 
@@ -25,18 +25,10 @@ class LoggingObserver(HistoryObserver):
         logging.info("Calculation performed: %s", calculation)
 
 
-class SavesHistory(Protocol):
-    """Protocol used by the autosave observer."""
-
-    config: object
-
-    def save_history(self): ...
-
-
 class AutoSaveObserver(HistoryObserver):
     """Observer that saves history after each calculation when enabled."""
 
-    def __init__(self, calculator: SavesHistory) -> None:
+    def __init__(self, calculator: Any) -> None:
         if not hasattr(calculator, "config") or not hasattr(calculator, "save_history"):
             raise TypeError("calculator must expose config and save_history")
         self.calculator = calculator
